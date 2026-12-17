@@ -169,7 +169,7 @@ var SEED_RATES_2026 = {
 function blankState(){
   var rates = {};
   for (var k in SEED_RATES_2026) rates[k] = SEED_RATES_2026[k];
-  return { version:1, accounts:[], entries:[], rates:rates, showTax:false };
+  return { version:1, accounts:[], entries:[], rates:rates, manualRates:{}, showTax:false };
 }
 /* 驗證及清理外部數據（匯入備份／localStorage），防惡意檔案注入 */
 function sanitizeState(data){
@@ -208,7 +208,13 @@ function sanitizeState(data){
     var v = Number(data.rates[k]);
     if (isFinite(v) && v > 0) rates[k] = v;
   });
-  return { version:1, accounts:accounts, entries:entries, rates:rates, showTax:!!data.showTax };
+  var manualRates = {};
+  if (data.manualRates && typeof data.manualRates === "object"){
+    Object.keys(data.manualRates).forEach(function(k){
+      if (/^\d{4}-(1[0-2]|[1-9])-(USD|EUR|HKD|JPY)$/.test(k) && data.manualRates[k] && rates[k]) manualRates[k] = true;
+    });
+  }
+  return { version:1, accounts:accounts, entries:entries, rates:rates, manualRates:manualRates, showTax:!!data.showTax };
 }
 function loadState(){
   try{
@@ -437,7 +443,7 @@ function viewEntry(){
       + '</div>';
   });
   html += '<button class="btn primary block" id="saveEntries" style="font-size:1.1rem">儲存 '+ui.entryYear+'年'+ui.entryMonth+'月 利息</button>'
-    + '<p class="dim small" style="text-align:center">留空嘅戶口唔會記錄；清空已入數字再儲存即刪除該筆。</p>';
+    + '<p class="dim small" style="text-align:center">改完數字離開輸入框即自動儲存，總數同步更新；清空已入數字再撳儲存即刪除該筆。</p>';
   return html;
 }
 function bindEntry(){
@@ -463,6 +469,25 @@ function bindEntry(){
   }
   document.querySelectorAll(".gross-input").forEach(function(inp){ inp.addEventListener("input", preview); });
   preview();
+  function autoSave(inp){
+    var acctId = inp.dataset.acct;
+    var grossInp = document.querySelector('.gross-input[data-acct="'+acctId+'"]');
+    var taxInp = document.querySelector('.tax-input[data-acct="'+acctId+'"]');
+    var gross = parseFloat(grossInp.value);
+    if (isNaN(gross) || gross < 0) return;
+    var idx = state.entries.findIndex(function(x){
+      return x.accountId===acctId && x.year===ui.entryYear && x.month===ui.entryMonth;
+    });
+    var tax = taxInp ? (parseFloat(taxInp.value) || 0) : (idx>=0 ? (state.entries[idx].tax||0) : 0);
+    var entry = { id: idx>=0 ? state.entries[idx].id : uid(),
+      accountId: acctId, year: ui.entryYear, month: ui.entryMonth, gross: gross, tax: tax };
+    if (idx>=0) state.entries[idx] = entry; else state.entries.push(entry);
+    saveState(); preview();
+    toast("已自動儲存，總數已同步更新");
+  }
+  document.querySelectorAll(".gross-input,.tax-input").forEach(function(inp){
+    inp.addEventListener("change", function(){ autoSave(inp); });
+  });
   document.getElementById("saveEntries").addEventListener("click", function(){
     var saved = 0;
     document.querySelectorAll(".gross-input").forEach(function(inp){
@@ -581,7 +606,7 @@ function viewRates(){
   var y = ui.ratesYear;
   var html = '<div class="card"><h2>HMRC 每月匯率</h2>'
     + '<p class="dim" style="margin-top:0">匯率為「外幣單位／£1」，英鎊金額 ＝ 外幣金額 ÷ 匯率。'
-    + '已預載 2026 年全年 HMRC 匯率；其他年份可向 HMRC 取得，或直接改下面數字（改完自動儲存）。</p>'
+    + '已預載 2026 年全年 HMRC 匯率；其他年份可向 HMRC 取得，或直接改下面數字（改完自動儲存，手動改過嘅唔會俾 HMRC 取得覆蓋）。</p>'
     + '<label class="field"><span>年份</span><select id="ratesYearSel">'
     + [now.getFullYear()+1, now.getFullYear(), now.getFullYear()-1, now.getFullYear()-2, now.getFullYear()-3]
         .filter(function(v,i,arr){ return arr.indexOf(v)===i; })
@@ -612,14 +637,14 @@ function bindRates(){
     inp.addEventListener("change", function(){
       var key = rateKey(inp.dataset.year, inp.dataset.month, inp.dataset.cur);
       var v = parseFloat(inp.value);
-      if (isNaN(v) || v <= 0){ delete state.rates[key]; inp.value = ""; }
-      else state.rates[key] = v;
+      if (isNaN(v) || v <= 0){ delete state.rates[key]; delete state.manualRates[key]; inp.value = ""; }
+      else { state.rates[key] = v; state.manualRates[key] = true; }
       saveState(); toast("匯率已儲存");
     });
   });
   var reset = document.getElementById("resetRates2026");
   if (reset) reset.addEventListener("click", function(){
-    for (var k in SEED_RATES_2026) state.rates[k] = SEED_RATES_2026[k];
+    for (var k in SEED_RATES_2026){ state.rates[k] = SEED_RATES_2026[k]; delete state.manualRates[k]; }
     saveState(); toast("已還原 2026 年 HMRC 匯率"); render();
   });
   document.getElementById("fetchRates").addEventListener("click", function(){
@@ -636,7 +661,7 @@ function bindRates(){
         csv.split(/\r?\n/).forEach(function(line){
           var cols = line.split(",");
           var code = (cols[2]||"").trim(), rate = parseFloat(cols[3]);
-          if (FOREIGN.indexOf(code) >= 0 && rate > 0){
+          if (FOREIGN.indexOf(code) >= 0 && rate > 0 && !state.manualRates[rateKey(y,m,code)]){
             state.rates[rateKey(y,m,code)] = rate; found++;
           }
         });
@@ -676,7 +701,8 @@ function viewBackup(){
     + '<ol class="steps"><li>用 Safari 開呢頁</li><li>撳下方「分享」按鈕</li><li>揀「加入主畫面」</li></ol>'
     + '<p style="margin:0"><strong>Android（Chrome）：</strong></p>'
     + '<ol class="steps"><li>用 Chrome 開呢頁</li><li>撳右上角「⋮」選單</li><li>揀「加入主畫面」或「安裝應用程式」</li></ol>'
-    + '<p class="dim small">之後主畫面會有「英鎊利息對數」圖示，一撳即開。分享俾人：將呢頁連結傳俾對方，對方開到嘅係空白版，入佢自己嘅數據，互不影響。</p></div>'
+    + '<p class="dim small">之後主畫面會有「英鎊利息對數」圖示，一撳即開。分享俾人：將呢頁連結傳俾對方，對方開到嘅係空白版，入佢自己嘅數據，互不影響。</p>'
+    + '<div class="notice"><strong>入 data 次序好重要：</strong>先加入主畫面，之後只撳主畫面圖示入 data。Safari 同主畫面 app 嘅數據分開存，兩邊入會變成兩份；換手機或清除網站數據之前，先匯出 JSON 備份。</div></div>'
     + '<div class="card"><h2>清除數據</h2>'
     + '<p class="dim" style="margin-top:0">刪除全部戶口同記錄，回復空白（2026 匯率保留）。</p>'
     + (ui.confirmClear
