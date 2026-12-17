@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#14532d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="英鎊利息對數" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314532d'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-weight='bold'%3E%C2%A3%3C/text%3E%3C/svg%3E" />
+<title>英鎊利息對數</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --text:#17202a; --dim:#5b6b7a; --border:#d7dee6;
+    --accent:#14532d; --on-accent:#ffffff; --accent-soft:#e7f2ea;
+    --uk-bg:#e8f1fc; --uk-border:#b9d4f2; --uk-text:#144a7c;
+    --ov-bg:#e9f6ec; --ov-border:#b5dec0; --ov-text:#14532d;
+    --total-bg:#fff6d9; --total-border:#ecd98a; --total-text:#6b5510;
+    --warn-bg:#fdf0e3; --warn-text:#8a4b12; --danger:#b3261e; --danger-bg:#fdecea;
+    --shadow:0 1px 3px rgba(23,32,42,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10161c; --surface:#1a232d; --text:#edf2f7; --dim:#9fb0c0; --border:#33424f;
+      --accent:#2e7d4f; --accent-soft:#1d2f24;
+      --uk-bg:#16283c; --uk-border:#2c4d73; --uk-text:#a9cdf2;
+      --ov-bg:#17301f; --ov-border:#2c5a3a; --ov-text:#a9dec0;
+      --total-bg:#38300f; --total-border:#6b5c1c; --total-text:#f2df9a;
+      --warn-bg:#3a2a16; --warn-text:#f2c48d; --danger:#f2a49e; --danger-bg:#3d1d1a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .wrap{max-width:880px;margin:0 auto;padding:14px 14px 48px}
+  h2{font-size:1.15rem;margin:0 0 6px}
+  h3{font-size:1rem;margin:0 0 4px}
+  p{line-height:1.55}
+  .dim{color:var(--dim)} .small{font-size:.88rem}
+  button,input,select{font:inherit;color:inherit}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;
+    padding:12px 20px;border-radius:14px;border:2px solid var(--border);background:var(--surface);
+    font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.danger{color:var(--danger);border-color:var(--danger);background:var(--danger-bg)}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.5}
+  input[type="text"],input[type="number"],input[type="month"],select{
+    width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:2px solid var(--border);
+    background:var(--surface);font-size:1.05rem;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  label.field{display:block;margin-bottom:12px}
+  label.field>span{display:block;font-size:.9rem;font-weight:600;color:var(--dim);margin-bottom:6px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .topbar{display:flex;gap:10px;align-items:stretch;margin-bottom:12px}
+  .topbar .grow{flex:1;min-width:0}
+  .topbar .btn{min-width:52px;padding:12px 14px}
+  nav.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;padding:6px;margin-bottom:16px;position:sticky;top:8px;z-index:5;box-shadow:var(--shadow)}
+  nav.tabs button{flex:1;min-height:52px;border:0;border-radius:12px;background:transparent;
+    font-size:1rem;font-weight:700;color:var(--dim);cursor:pointer;padding:8px 2px}
+  nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+  .zone{border-radius:18px;padding:18px;border:1.5px solid;margin-bottom:14px}
+  .zone .zone-label{font-size:.92rem;font-weight:700;letter-spacing:.02em}
+  .zone .zone-amount{font-size:2rem;font-weight:800;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums}
+  .zone.total{background:var(--total-bg);border-color:var(--total-border);color:var(--total-text)}
+  .zone.uk{background:var(--uk-bg);border-color:var(--uk-border);color:var(--uk-text)}
+  .zone.ov{background:var(--ov-bg);border-color:var(--ov-border);color:var(--ov-text)}
+  .zone-grid{display:grid;grid-template-columns:1fr;gap:0}
+  @media(min-width:640px){.zone-grid{grid-template-columns:1fr 1fr;gap:14px}.zone-grid .zone{margin-bottom:14px}}
+  .rowline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:11px 0;border-bottom:1px solid var(--border)}
+  .rowline:last-child{border-bottom:0}
+  .rowline .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;vertical-align:2px}
+  .tag.uk{background:var(--uk-bg);color:var(--uk-text);border:1px solid var(--uk-border)}
+  .tag.ov{background:var(--ov-bg);color:var(--ov-text);border:1px solid var(--ov-border)}
+  .warn{background:var(--warn-bg);color:var(--warn-text);border-radius:14px;padding:14px 16px;margin-bottom:14px;line-height:1.55}
+  .notice{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin-bottom:14px;line-height:1.55}
+  .empty{text-align:center;padding:28px 16px}
+  .empty .big{font-size:2.4rem;line-height:1}
+  .acct-entry{border:1.5px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--surface)}
+  .acct-entry.uk{border-color:var(--uk-border)} .acct-entry.ov{border-color:var(--ov-border)}
+  .grid2{display:grid;grid-template-columns:1fr;gap:0 14px}
+  @media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+    min-height:56px;padding:8px 2px;cursor:pointer}
+  .switch-row input{width:30px;height:30px;accent-color:var(--accent);flex:none;cursor:pointer}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--border);font-size:.98rem}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--dim);font-size:.85rem}
+  tr.total-row td{font-weight:800;border-top:2px solid var(--border);border-bottom:0}
+  .rates-table input{min-height:48px;padding:8px 8px;font-size:1rem;text-align:right;border-width:1.5px}
+  .rates-table td{padding:5px 3px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .btnrow .btn{flex:1 1 160px}
+  a{color:var(--accent);font-weight:600}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--text);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:700;
+    box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:50;max-width:92vw;text-align:center;display:none}
+  .toast.show{display:block}
+  ol.steps{margin:8px 0;padding-left:1.4em;line-height:1.7}
+  @media print{nav.tabs,.topbar,.no-print{display:none!important}body{background:#fff}.card,.zone{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="grow">
+      <label class="field" style="margin:0">
+        <span>稅年（4月至翌年3月）</span>
+        <select id="taxYearSel" aria-label="稅年"></select>
+      </label>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="功能">
+    <button role="tab" data-tab="overview" aria-selected="true">總覽</button>
+    <button role="tab" data-tab="entry" aria-selected="false">入數</button>
+    <button role="tab" data-tab="accounts" aria-selected="false">戶口</button>
+    <button role="tab" data-tab="rates" aria-selected="false">匯率</button>
+    <button role="tab" data-tab="backup" aria-selected="false">備份</button>
+  </nav>
+
+  <main id="view"></main>
+
+  <p class="dim small" style="text-align:center;margin-top:22px">
+    折算方法：英鎊金額 ＝ 外幣金額 ÷ HMRC 每月匯率（外幣單位／£1）。<br>
+    匯率來源：<a href="https://trade-tariff.service.gov.uk/exchange_rates/monthly" target="_blank" rel="noopener">HMRC currency exchange monthly rates（GOV.UK）</a>
+  </p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ---------- 常數 ---------- */
+var STORAGE_KEY = "gbp-interest-app-v1";
+var SYMBOL = { GBP:"£", USD:"$", EUR:"€", HKD:"HK$", JPY:"¥" };
+var CUR_LABEL = { GBP:"英鎊 GBP", USD:"美元 USD", EUR:"歐羅 EUR", HKD:"港幣 HKD", JPY:"日圓 JPY" };
+var FOREIGN = ["USD","EUR","HKD","JPY"];
+
+/* 2026 年 HMRC 每月匯率（外幣單位／£1），2026-12-17 由 HMRC 官方 CSV 核實預載 */
+var SEED_RATES_2026 = {
+  "2026-1-USD":1.3329,"2026-1-EUR":1.1382,"2026-1-HKD":10.3688,"2026-1-JPY":207.3164,
+  "2026-2-USD":1.3410,"2026-2-EUR":1.1448,"2026-2-HKD":10.4561,"2026-2-JPY":211.7892,
+  "2026-3-USD":1.3573,"2026-3-EUR":1.1469,"2026-3-HKD":10.6081,"2026-3-JPY":208.6276,
+  "2026-4-USD":1.3361,"2026-4-EUR":1.1570,"2026-4-HKD":10.4729,"2026-4-JPY":212.3977,
+  "2026-5-USD":1.3502,"2026-5-EUR":1.1506,"2026-5-HKD":10.5747,"2026-5-JPY":215.0285,
+  "2026-6-USD":1.3399,"2026-6-EUR":1.1550,"2026-6-HKD":10.4952,"2026-6-JPY":213.0943,
+  "2026-7-USD":1.3404,"2026-7-EUR":1.1564,"2026-7-HKD":10.5029,"2026-7-JPY":214.8908,
+  "2026-8-USD":1.3367,"2026-8-EUR":1.1719,"2026-8-HKD":10.4805,"2026-8-JPY":217.9907,
+  "2026-9-USD":1.3554,"2026-9-EUR":1.1681,"2026-9-HKD":10.6284,"2026-9-JPY":215.6954,
+  "2026-10-USD":1.3456,"2026-10-EUR":1.1665,"2026-10-HKD":10.5562,"2026-10-JPY":208.5932,
+  "2026-11-USD":1.3396,"2026-11-EUR":1.1930,"2026-11-HKD":10.5124,"2026-11-JPY":211.5223,
+  "2026-12-USD":1.3158,"2026-12-EUR":1.2003,"2026-12-HKD":10.3241,"2026-12-JPY":209.7266
+};
+
+/* ---------- 狀態 ---------- */
+function blankState(){
+  var rates = {};
+  for (var k in SEED_RATES_2026) rates[k] = SEED_RATES_2026[k];
+  return { version:1, accounts:[], entries:[], rates:rates, showTax:false };
+}
+/* 驗證及清理外部數據（匯入備份／localStorage），防惡意檔案注入 */
+function sanitizeState(data){
+  if (!data || !Array.isArray(data.accounts) || !Array.isArray(data.entries)
+      || !data.rates || typeof data.rates !== "object") return null;
+  var accounts = [], seen = {};
+  data.accounts.forEach(function(a){
+    if (!a || typeof a !== "object") return;
+    var id = (typeof a.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.id) && !seen[a.id])
+      ? a.id : uid();
+    seen[id] = true;
+    accounts.push({
+      id: id,
+      bank: String(a.bank == null ? "" : a.bank).slice(0, 80),
+      label: String(a.label == null ? "" : a.label).slice(0, 80),
+      region: a.region === "overseas" ? "overseas" : "uk",
+      currency: CUR_LABEL.hasOwnProperty(a.currency) ? a.currency : "GBP"
+    });
+  });
+  var entries = [];
+  data.entries.forEach(function(e){
+    if (!e || typeof e !== "object") return;
+    var year = Math.floor(Number(e.year)), month = Math.floor(Number(e.month));
+    var gross = Number(e.gross), tax = Number(e.tax) || 0;
+    if (!seen[e.accountId]) return;
+    if (!(year >= 2000 && year <= 2100 && month >= 1 && month <= 12)) return;
+    if (!isFinite(gross) || !isFinite(tax)) return;
+    entries.push({
+      id: (typeof e.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(e.id)) ? e.id : uid(),
+      accountId: e.accountId, year: year, month: month, gross: gross, tax: tax
+    });
+  });
+  var rates = {};
+  Object.keys(data.rates).forEach(function(k){
+    if (!/^\d{4}-(1[0-2]|[1-9])-(USD|EUR|HKD|JPY)$/.test(k)) return;
+    var v = Number(data.rates[k]);
+    if (isFinite(v) && v > 0) rates[k] = v;
+  });
+  return { version:1, accounts:accounts, entries:entries, rates:rates, showTax:!!data.showTax };
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return blankState();
+    return sanitizeState(JSON.parse(raw)) || blankState();
+  }catch(e){ return blankState(); }
+}
+var state = loadState();
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast("儲存失敗：瀏覽器空間不足，請先匯出備份。"); }
+}
+
+/* ---------- UI 狀態 ---------- */
+var now = new Date();
+var ui = {
+  tab: "overview",
+  taxYear: now.getMonth() + 1 >= 4 ? now.getFullYear() : now.getFullYear() - 1,
+  entryYear: now.getFullYear(),
+  entryMonth: now.getMonth() + 1,
+  ratesYear: now.getFullYear(),
+  editingAccountId: null,
+  confirmDeleteAccountId: null,
+  confirmClear: false
+};
+
+/* ---------- 工具 ---------- */
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+var gbpFmt = new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"});
+var numFmt = new Intl.NumberFormat("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+var jpyFmt = new Intl.NumberFormat("en-GB",{maximumFractionDigits:0});
+function fmtGBP(v){ return gbpFmt.format(v); }
+function fmtMoney(cur,v){ return cur === "JPY" ? "¥" + jpyFmt.format(v) : SYMBOL[cur] + numFmt.format(v); }
+function taxYearLabel(start){ return start + "/" + String((start+1)%100).padStart(2,"0") + " 稅年"; }
+function taxYearMonths(start){
+  var out = [];
+  for (var i=0;i<12;i++){
+    var month = ((3+i)%12)+1;
+    out.push({ year: month>=4 ? start : start+1, month: month });
+  }
+  return out;
+}
+function rateKey(y,m,cur){ return y + "-" + m + "-" + cur; }
+function accountTitle(a){ return a.label ? a.bank + " · " + a.label : a.bank; }
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ---------- 總結計算 ---------- */
+function buildSummary(taxYearStart){
+  var months = taxYearMonths(taxYearStart);
+  var monthSet = {};
+  months.forEach(function(m){ monthSet[m.year+"-"+m.month] = true; });
+  var acctMap = {};
+  var perAccount = state.accounts.map(function(a){
+    var t = { account:a, grossCur:0, taxCur:0, grossGBP:0, taxGBP:0, monthsEntered:0, missingRate:0 };
+    acctMap[a.id] = t; return t;
+  });
+  var monthly = months.map(function(m){ return { year:m.year, month:m.month, uk:0, overseas:0, total:0, entered:0 }; });
+  var monthlyMap = {};
+  monthly.forEach(function(m){ monthlyMap[m.year+"-"+m.month] = m; });
+  var missing = {}, entryCount = 0;
+
+  state.entries.forEach(function(e){
+    if (!monthSet[e.year+"-"+e.month]) return;
+    var t = acctMap[e.accountId]; if (!t) return;
+    var a = t.account, mon = monthlyMap[e.year+"-"+e.month];
+    entryCount++;
+    t.grossCur += e.gross; t.taxCur += e.tax || 0; t.monthsEntered++;
+    mon.entered++;
+    var rate = a.currency === "GBP" ? 1 : state.rates[rateKey(e.year,e.month,a.currency)];
+    if (!rate){
+      t.missingRate++;
+      missing[e.year+"-"+e.month] = { year:e.year, month:e.month };
+      return;
+    }
+    var g = e.gross / rate;
+    t.grossGBP += g; t.taxGBP += (e.tax || 0) / rate;
+    if (a.region === "uk") mon.uk += g; else mon.overseas += g;
+    mon.total += g;
+  });
+
+  var ukGBP = 0, ovGBP = 0, ukTax = 0, ovTax = 0;
+  perAccount.forEach(function(t){
+    if (t.account.region === "uk"){ ukGBP += t.grossGBP; ukTax += t.taxGBP; }
+    else { ovGBP += t.grossGBP; ovTax += t.taxGBP; }
+  });
+  return {
+    perAccount: perAccount, monthly: monthly, entryCount: entryCount,
+    ukGBP: ukGBP, overseasGBP: ovGBP, grandGBP: ukGBP + ovGBP,
+    ukTaxGBP: ukTax, overseasTaxGBP: ovTax,
+    missingMonths: Object.keys(missing).map(function(k){ return missing[k]; })
+      .sort(function(a,b){ return a.year-b.year || a.month-b.month; })
+  };
+}
+
+/* ---------- 稅年選擇器 ---------- */
+function renderTaxYearSel(){
+  var years = {};
+  years[ui.taxYear] = true;
+  years[now.getMonth()+1 >= 4 ? now.getFullYear() : now.getFullYear()-1] = true;
+  state.entries.forEach(function(e){ years[e.month>=4 ? e.year : e.year-1] = true; });
+  var list = Object.keys(years).map(Number).sort(function(a,b){ return b-a; });
+  /* 前後各加一年，方便預先入數 */
+  if (list.indexOf(Math.max.apply(null,list)+1) < 0) list.unshift(Math.max.apply(null,list)+1);
+  list.push(Math.min.apply(null,list)-1);
+  var sel = document.getElementById("taxYearSel");
+  sel.innerHTML = list.map(function(y){
+    return '<option value="'+y+'"'+(y===ui.taxYear?' selected':'')+'>'+taxYearLabel(y)+'（'+y+'年4月–'+(y+1)+'年3月）</option>';
+  }).join("");
+}
+document.getElementById("taxYearSel").addEventListener("change", function(e){
+  ui.taxYear = Number(e.target.value); render();
+});
+
+/* ---------- 分頁 ---------- */
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.addEventListener("click", function(){
+    ui.tab = b.dataset.tab;
+    document.querySelectorAll("nav.tabs button").forEach(function(x){
+      x.setAttribute("aria-selected", x === b ? "true" : "false");
+    });
+    render();
+    window.scrollTo(0,0);
+  });
+});
+function goTab(tab){
+  document.querySelector('nav.tabs button[data-tab="'+tab+'"]').click();
+}
+
+/* ---------- 總覽 ---------- */
+function viewOverview(){
+  var s = buildSummary(ui.taxYear);
+  if (state.accounts.length === 0){
+    return '<div class="card empty">'
+      + '<div class="big">£</div>'
+      + '<h2 style="margin-top:10px">未有戶口</h2>'
+      + '<p class="dim">先加你嘅銀行戶口（英國或海外、外幣都得），<br>之後每月入利息，自動用 HMRC 匯率折算英鎊。</p>'
+      + '<button class="btn primary" style="min-width:220px" onclick="goTab(\'accounts\')">＋ 加戶口</button>'
+      + '<p class="dim small" style="margin-top:16px">數據存喺呢部裝置嘅瀏覽器，唔會上傳。記得定期去「備份」匯出。</p>'
+      + '</div>';
+  }
+  var html = "";
+  if (s.missingMonths.length){
+    html += '<div class="warn"><strong>未有匯率：</strong>'
+      + s.missingMonths.map(function(m){ return m.year+"年"+m.month+"月"; }).join("、")
+      + ' 嘅外幣利息暫未計入英鎊總額。去「匯率」頁向 HMRC 取得或手動輸入。</div>';
+  }
+  html += '<div class="zone total"><div class="zone-label">'+taxYearLabel(ui.taxYear)+' · 利息總額（英鎊）</div>'
+    + '<div class="zone-amount">'+fmtGBP(s.grandGBP)+'</div>'
+    + '<div class="small">已入 '+s.entryCount+' 筆每月利息</div></div>';
+  html += '<div class="zone-grid">'
+    + '<div class="zone uk"><div class="zone-label">英國戶口</div><div class="zone-amount" style="font-size:1.6rem">'+fmtGBP(s.ukGBP)+'</div>'
+    + (state.showTax && s.ukTaxGBP ? '<div class="small">已扣稅 '+fmtGBP(s.ukTaxGBP)+'</div>' : '') + '</div>'
+    + '<div class="zone ov"><div class="zone-label">海外戶口（折算英鎊）</div><div class="zone-amount" style="font-size:1.6rem">'+fmtGBP(s.overseasGBP)+'</div>'
+    + (state.showTax && s.overseasTaxGBP ? '<div class="small">海外已扣稅 '+fmtGBP(s.overseasTaxGBP)+'</div>' : '') + '</div>'
+    + '</div>';
+
+  html += '<div class="card"><h2>每戶口總數</h2>';
+  s.perAccount.forEach(function(t){
+    var a = t.account;
+    html += '<div class="rowline"><div><strong>'+esc(accountTitle(a))+'</strong> '
+      + '<span class="tag '+(a.region==="uk"?"uk":"ov")+'">'+(a.region==="uk"?"英國":"海外")+'</span>'
+      + '<div class="dim small">'+CUR_LABEL[a.currency]+' · 已入 '+t.monthsEntered+' 個月'
+      + (t.missingRate ? ' · <span style="color:var(--warn-text)">'+t.missingRate+' 個月未有匯率</span>' : '')
+      + '</div></div>'
+      + '<div style="text-align:right"><div class="amt">'+fmtGBP(t.grossGBP)+'</div>'
+      + (a.currency !== "GBP" ? '<div class="dim small">原幣 '+fmtMoney(a.currency,t.grossCur)+'</div>' : '')
+      + (state.showTax && t.taxCur ? '<div class="dim small">已扣稅 '+fmtMoney(a.currency,t.taxCur)+'</div>' : '')
+      + '</div></div>';
+  });
+  html += '<div class="btnrow no-print"><button class="btn primary" onclick="goTab(\'entry\')">入每月利息</button></div></div>';
+
+  html += '<div class="card"><h2>每月明細（英鎊）</h2><table><thead><tr>'
+    + '<th>月份</th><th>英國</th><th>海外</th><th>合計</th></tr></thead><tbody>';
+  s.monthly.forEach(function(m){
+    html += '<tr><td>'+m.year+'年'+m.month+'月</td>'
+      + '<td>'+(m.entered ? fmtGBP(m.uk) : '<span class="dim">—</span>')+'</td>'
+      + '<td>'+(m.entered ? fmtGBP(m.overseas) : '<span class="dim">—</span>')+'</td>'
+      + '<td><strong>'+(m.entered ? fmtGBP(m.total) : '<span class="dim">未入</span>')+'</strong></td></tr>';
+  });
+  html += '<tr class="total-row"><td>稅年總數</td><td>'+fmtGBP(s.ukGBP)+'</td><td>'+fmtGBP(s.overseasGBP)+'</td><td>'+fmtGBP(s.grandGBP)+'</td></tr>';
+  html += '</tbody></table></div>';
+  return html;
+}
+
+/* ---------- 入數 ---------- */
+function viewEntry(){
+  if (state.accounts.length === 0){
+    return '<div class="card empty"><div class="big">£</div><h2 style="margin-top:10px">未有戶口</h2>'
+      + '<p class="dim">加咗戶口先可以入利息。</p>'
+      + '<button class="btn primary" style="min-width:220px" onclick="goTab(\'accounts\')">＋ 加戶口</button></div>';
+  }
+  var ym = ui.entryYear + "-" + String(ui.entryMonth).padStart(2,"0");
+  var html = '<div class="card"><h2>入每月利息</h2>'
+    + '<label class="field"><span>月份</span><input type="month" id="entryMonth" value="'+ym+'"></label>'
+    + '<label class="switch-row"><span><strong>顯示「已扣稅」欄</strong><br><span class="dim small">有預扣稅先需要開</span></span>'
+    + '<input type="checkbox" id="showTaxToggle"'+(state.showTax?' checked':'')+'></label>'
+    + '</div>';
+
+  state.accounts.forEach(function(a){
+    var e = state.entries.find(function(x){ return x.accountId===a.id && x.year===ui.entryYear && x.month===ui.entryMonth; });
+    var rate = a.currency === "GBP" ? 1 : state.rates[rateKey(ui.entryYear,ui.entryMonth,a.currency)];
+    html += '<div class="acct-entry '+(a.region==="uk"?"uk":"ov")+'">'
+      + '<h3>'+esc(accountTitle(a))+' <span class="tag '+(a.region==="uk"?"uk":"ov")+'">'+(a.region==="uk"?"英國":"海外")+'</span></h3>'
+      + '<p class="dim small" style="margin:2px 0 12px">'+CUR_LABEL[a.currency]
+      + (a.currency!=="GBP" ? (rate ? ' · HMRC 匯率 £1 = '+rate+' '+a.currency : ' · <span style="color:var(--warn-text)"><strong>未有呢個月匯率</strong>，去「匯率」頁取得</span>') : '')
+      + '</p>'
+      + '<div class="grid2">'
+      + '<label class="field"><span>利息（'+SYMBOL[a.currency]+'，稅前）</span>'
+      + '<input type="number" inputmode="decimal" step="any" min="0" class="gross-input" data-acct="'+a.id+'" value="'+(e?e.gross:'')+'" placeholder="0.00"></label>'
+      + (state.showTax
+          ? '<label class="field"><span>已扣稅（'+SYMBOL[a.currency]+'）</span>'
+            + '<input type="number" inputmode="decimal" step="any" min="0" class="tax-input" data-acct="'+a.id+'" value="'+(e&&e.tax?e.tax:'')+'" placeholder="0.00"></label>'
+          : '')
+      + '</div>'
+      + '<div class="dim small gbp-preview" data-acct="'+a.id+'"></div>'
+      + '</div>';
+  });
+  html += '<button class="btn primary block" id="saveEntries" style="font-size:1.1rem">儲存 '+ui.entryYear+'年'+ui.entryMonth+'月 利息</button>'
+    + '<p class="dim small" style="text-align:center">留空嘅戶口唔會記錄；清空已入數字再儲存即刪除該筆。</p>';
+  return html;
+}
+function bindEntry(){
+  var monthInput = document.getElementById("entryMonth");
+  if (!monthInput) return;
+  monthInput.addEventListener("change", function(){
+    var p = monthInput.value.split("-");
+    if (p.length === 2){ ui.entryYear = Number(p[0]); ui.entryMonth = Number(p[1]); render(); }
+  });
+  document.getElementById("showTaxToggle").addEventListener("change", function(e){
+    state.showTax = e.target.checked; saveState(); render();
+  });
+  function preview(){
+    document.querySelectorAll(".gross-input").forEach(function(inp){
+      var a = state.accounts.find(function(x){ return x.id === inp.dataset.acct; });
+      var box = document.querySelector('.gbp-preview[data-acct="'+a.id+'"]');
+      var v = parseFloat(inp.value);
+      if (!a || isNaN(v)){ box.textContent = ""; return; }
+      if (a.currency === "GBP"){ box.textContent = "＝ " + fmtGBP(v); return; }
+      var rate = state.rates[rateKey(ui.entryYear,ui.entryMonth,a.currency)];
+      box.textContent = rate ? ("折算 ＝ " + fmtGBP(v/rate)) : "未有匯率，暫未能折算";
+    });
+  }
+  document.querySelectorAll(".gross-input").forEach(function(inp){ inp.addEventListener("input", preview); });
+  preview();
+  document.getElementById("saveEntries").addEventListener("click", function(){
+    var saved = 0;
+    document.querySelectorAll(".gross-input").forEach(function(inp){
+      var acctId = inp.dataset.acct;
+      var taxInp = document.querySelector('.tax-input[data-acct="'+acctId+'"]');
+      var gross = parseFloat(inp.value);
+      var tax = taxInp ? (parseFloat(taxInp.value) || 0) : null;
+      var idx = state.entries.findIndex(function(x){
+        return x.accountId===acctId && x.year===ui.entryYear && x.month===ui.entryMonth;
+      });
+      if (isNaN(gross)){
+        if (idx >= 0) state.entries.splice(idx,1);
+        return;
+      }
+      var entry = {
+        id: idx>=0 ? state.entries[idx].id : uid(),
+        accountId: acctId, year: ui.entryYear, month: ui.entryMonth,
+        gross: gross, tax: tax !== null ? tax : (idx>=0 ? (state.entries[idx].tax||0) : 0)
+      };
+      if (idx >= 0) state.entries[idx] = entry; else state.entries.push(entry);
+      saved++;
+    });
+    saveState();
+    toast("已儲存 "+ui.entryYear+"年"+ui.entryMonth+"月（"+saved+" 個戶口）");
+    goTab("overview");
+  });
+}
+
+/* ---------- 戶口 ---------- */
+function accountForm(a){
+  var isNew = !a;
+  a = a || { bank:"", label:"", region:"uk", currency:"GBP" };
+  return '<div class="card"><h2>'+(isNew ? "加戶口" : "改戶口")+'</h2>'
+    + '<label class="field"><span>銀行名稱</span><input type="text" id="fBank" value="'+esc(a.bank)+'" placeholder="例：HSBC、Monzo、恒生"></label>'
+    + '<label class="field"><span>標籤（可留空）</span><input type="text" id="fLabel" value="'+esc(a.label)+'" placeholder="例：Bonus Saver、定期、活期"></label>'
+    + '<div class="grid2">'
+    + '<label class="field"><span>地區</span><select id="fRegion">'
+    + '<option value="uk"'+(a.region==="uk"?' selected':'')+'>英國</option>'
+    + '<option value="overseas"'+(a.region==="overseas"?' selected':'')+'>海外</option></select></label>'
+    + '<label class="field"><span>貨幣</span><select id="fCurrency">'
+    + Object.keys(CUR_LABEL).map(function(c){
+        return '<option value="'+c+'"'+(a.currency===c?' selected':'')+'>'+CUR_LABEL[c]+'</option>';
+      }).join("")
+    + '</select></label></div>'
+    + '<div class="btnrow"><button class="btn primary" id="saveAccount">'+(isNew?"加戶口":"儲存更改")+'</button>'
+    + (isNew ? "" : '<button class="btn" id="cancelEdit">取消</button>')
+    + '</div></div>';
+}
+function viewAccounts(){
+  var html = "";
+  var editing = ui.editingAccountId
+    ? state.accounts.find(function(a){ return a.id === ui.editingAccountId; }) : null;
+  html += accountForm(editing);
+  if (state.accounts.length){
+    html += '<div class="card"><h2>現有戶口（'+state.accounts.length+' 個）</h2>';
+    state.accounts.forEach(function(a){
+      var count = state.entries.filter(function(e){ return e.accountId===a.id; }).length;
+      html += '<div class="rowline"><div><strong>'+esc(accountTitle(a))+'</strong> '
+        + '<span class="tag '+(a.region==="uk"?"uk":"ov")+'">'+(a.region==="uk"?"英國":"海外")+'</span>'
+        + '<div class="dim small">'+CUR_LABEL[a.currency]+' · '+count+' 筆記錄</div></div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button class="btn" style="min-height:48px;padding:10px 16px" data-edit="'+a.id+'">改</button>'
+        + (ui.confirmDeleteAccountId === a.id
+            ? '<button class="btn danger" style="min-height:48px;padding:10px 16px" data-del-confirm="'+a.id+'">確認刪除連記錄</button>'
+            : '<button class="btn" style="min-height:48px;padding:10px 16px;color:var(--danger)" data-del="'+a.id+'">刪</button>')
+        + '</div></div>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+function bindAccounts(){
+  document.getElementById("saveAccount").addEventListener("click", function(){
+    var bank = document.getElementById("fBank").value.trim();
+    if (!bank){ toast("請入銀行名稱"); document.getElementById("fBank").focus(); return; }
+    var data = {
+      bank: bank,
+      label: document.getElementById("fLabel").value.trim(),
+      region: document.getElementById("fRegion").value,
+      currency: document.getElementById("fCurrency").value
+    };
+    if (ui.editingAccountId){
+      var a = state.accounts.find(function(x){ return x.id === ui.editingAccountId; });
+      Object.assign(a, data);
+      ui.editingAccountId = null;
+      toast("戶口已更新");
+    } else {
+      data.id = uid();
+      state.accounts.push(data);
+      toast("已加戶口："+accountTitle(data));
+    }
+    saveState(); render();
+  });
+  var cancel = document.getElementById("cancelEdit");
+  if (cancel) cancel.addEventListener("click", function(){ ui.editingAccountId = null; render(); });
+  document.querySelectorAll("[data-edit]").forEach(function(b){
+    b.addEventListener("click", function(){ ui.editingAccountId = b.dataset.edit; render(); window.scrollTo(0,0); });
+  });
+  document.querySelectorAll("[data-del]").forEach(function(b){
+    b.addEventListener("click", function(){ ui.confirmDeleteAccountId = b.dataset.del; render(); });
+  });
+  document.querySelectorAll("[data-del-confirm]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.dataset.delConfirm;
+      state.accounts = state.accounts.filter(function(a){ return a.id !== id; });
+      state.entries = state.entries.filter(function(e){ return e.accountId !== id; });
+      if (ui.editingAccountId === id) ui.editingAccountId = null;
+      ui.confirmDeleteAccountId = null;
+      saveState(); toast("戶口及記錄已刪除"); render();
+    });
+  });
+}
+
+/* ---------- 匯率 ---------- */
+function viewRates(){
+  var y = ui.ratesYear;
+  var html = '<div class="card"><h2>HMRC 每月匯率</h2>'
+    + '<p class="dim" style="margin-top:0">匯率為「外幣單位／£1」，英鎊金額 ＝ 外幣金額 ÷ 匯率。'
+    + '已預載 2026 年全年 HMRC 匯率；其他年份可向 HMRC 取得，或直接改下面數字（改完自動儲存）。</p>'
+    + '<label class="field"><span>年份</span><select id="ratesYearSel">'
+    + [now.getFullYear()+1, now.getFullYear(), now.getFullYear()-1, now.getFullYear()-2, now.getFullYear()-3]
+        .filter(function(v,i,arr){ return arr.indexOf(v)===i; })
+        .map(function(v){ return '<option value="'+v+'"'+(v===y?' selected':'')+'>'+v+' 年</option>'; }).join("")
+    + '</select></label>'
+    + '<div class="btnrow"><button class="btn primary" id="fetchRates">向 HMRC 取得 '+y+' 年匯率</button>'
+    + (y===2026 ? '<button class="btn" id="resetRates2026">還原 2026 預載匯率</button>' : '')
+    + '</div><p class="dim small" id="fetchMsg"></p></div>';
+
+  html += '<div class="card"><table class="rates-table"><thead><tr><th>月份</th>'
+    + FOREIGN.map(function(c){ return '<th>'+c+'</th>'; }).join("") + '</tr></thead><tbody>';
+  for (var m=1;m<=12;m++){
+    html += '<tr><td><strong>'+m+'月</strong></td>' + FOREIGN.map(function(c){
+      var v = state.rates[rateKey(y,m,c)];
+      return '<td><input type="number" inputmode="decimal" step="any" min="0" class="rate-input"'
+        + ' data-year="'+y+'" data-month="'+m+'" data-cur="'+c+'" value="'+(v==null?'':v)+'" placeholder="—"'
+        + ' aria-label="'+y+'年'+m+'月 '+c+' 匯率"></td>';
+    }).join("") + '</tr>';
+  }
+  html += '</tbody></table><p class="dim small">例：2026年12月 £1 = ¥209.7266，¥20,973 利息 ÷ 209.7266 ≈ £100.00。</p></div>';
+  return html;
+}
+function bindRates(){
+  document.getElementById("ratesYearSel").addEventListener("change", function(e){
+    ui.ratesYear = Number(e.target.value); render();
+  });
+  document.querySelectorAll(".rate-input").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var key = rateKey(inp.dataset.year, inp.dataset.month, inp.dataset.cur);
+      var v = parseFloat(inp.value);
+      if (isNaN(v) || v <= 0){ delete state.rates[key]; inp.value = ""; }
+      else state.rates[key] = v;
+      saveState(); toast("匯率已儲存");
+    });
+  });
+  var reset = document.getElementById("resetRates2026");
+  if (reset) reset.addEventListener("click", function(){
+    for (var k in SEED_RATES_2026) state.rates[k] = SEED_RATES_2026[k];
+    saveState(); toast("已還原 2026 年 HMRC 匯率"); render();
+  });
+  document.getElementById("fetchRates").addEventListener("click", function(){
+    var btn = this, msg = document.getElementById("fetchMsg"), y = ui.ratesYear;
+    btn.disabled = true; btn.textContent = "取得匯率中…"; msg.textContent = "";
+    var jobs = [];
+    for (var m=1;m<=12;m++)(function(m){
+      var url = "https://www.trade-tariff.service.gov.uk/api/v2/exchange_rates/files/monthly_csv_" + y + "-" + m + ".csv";
+      jobs.push(fetch(url).then(function(r){
+        if (!r.ok) throw new Error("HTTP "+r.status);
+        return r.text();
+      }).then(function(csv){
+        var found = 0;
+        csv.split(/\r?\n/).forEach(function(line){
+          var cols = line.split(",");
+          var code = (cols[2]||"").trim(), rate = parseFloat(cols[3]);
+          if (FOREIGN.indexOf(code) >= 0 && rate > 0){
+            state.rates[rateKey(y,m,code)] = rate; found++;
+          }
+        });
+        return found ? m : 0;
+      }).catch(function(){ return 0; }));
+    })(m);
+    Promise.all(jobs).then(function(results){
+      var ok = results.filter(Boolean);
+      saveState();
+      btn.disabled = false;
+      if (ok.length){
+        toast("已取得 "+y+" 年 "+ok.length+" 個月 HMRC 匯率");
+        render();
+      } else {
+        btn.textContent = "向 HMRC 取得 "+y+" 年匯率";
+        msg.textContent = "未能取得（可能未公布或無網絡），可手動輸入匯率。";
+      }
+    });
+  });
+}
+
+/* ---------- 備份 ---------- */
+function viewBackup(){
+  return '<div class="notice"><strong>數據存喺呢部裝置嘅瀏覽器</strong>（localStorage），重新整理、閂咗再開都唔會消失，'
+    + '亦唔會上傳去任何伺服器。但清除瀏覽器數據、換手機就會唔見——<strong>請定期匯出備份</strong>。</div>'
+    + '<div class="card"><h2>匯出 / 匯入</h2>'
+    + '<p class="dim" style="margin-top:0">現有 '+state.accounts.length+' 個戶口、'+state.entries.length+' 筆記錄。</p>'
+    + '<div class="btnrow">'
+    + '<button class="btn primary" id="exportJson">匯出備份（JSON）</button>'
+    + '<button class="btn" id="importJson">匯入備份</button>'
+    + '</div><div class="btnrow">'
+    + '<button class="btn" id="exportCsv">匯出明細（CSV，可用 Excel 開）</button>'
+    + '</div>'
+    + '<p class="dim small">匯入會以備份檔內容取代現有數據，請先匯出而家嘅數據做後備。</p></div>'
+    + '<div class="card"><h2>加入手機主畫面當 app 用</h2>'
+    + '<p style="margin:0"><strong>iPhone / iPad（Safari）：</strong></p>'
+    + '<ol class="steps"><li>用 Safari 開呢頁</li><li>撳下方「分享」按鈕</li><li>揀「加入主畫面」</li></ol>'
+    + '<p style="margin:0"><strong>Android（Chrome）：</strong></p>'
+    + '<ol class="steps"><li>用 Chrome 開呢頁</li><li>撳右上角「⋮」選單</li><li>揀「加入主畫面」或「安裝應用程式」</li></ol>'
+    + '<p class="dim small">之後主畫面會有「英鎊利息對數」圖示，一撳即開。分享俾人：將呢頁連結傳俾對方，對方開到嘅係空白版，入佢自己嘅數據，互不影響。</p></div>'
+    + '<div class="card"><h2>清除數據</h2>'
+    + '<p class="dim" style="margin-top:0">刪除全部戶口同記錄，回復空白（2026 匯率保留）。</p>'
+    + (ui.confirmClear
+        ? '<button class="btn danger block" id="clearConfirm">確認清除全部數據（不能復原）</button>'
+        : '<button class="btn block" id="clearAsk" style="color:var(--danger)">清除全部數據</button>')
+    + '</div>';
+}
+function download(filename, content, type){
+  var blob = new Blob([content], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+}
+function bindBackup(){
+  document.getElementById("exportJson").addEventListener("click", function(){
+    var payload = { app:"gbp-interest", exportedAt:new Date().toISOString(), data:state };
+    download("英鎊利息對數-備份-"+new Date().toISOString().slice(0,10)+".json",
+      JSON.stringify(payload, null, 2), "application/json");
+    toast("備份已匯出");
+  });
+  document.getElementById("importJson").addEventListener("click", function(){
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("exportCsv").addEventListener("click", function(){
+    var acctMap = {};
+    state.accounts.forEach(function(a){ acctMap[a.id] = a; });
+    var rows = [["年份","月份","銀行","標籤","地區","貨幣","利息(原幣)","已扣稅(原幣)","HMRC匯率(外幣/£1)","利息(英鎊)","已扣稅(英鎊)"]];
+    state.entries.slice().sort(function(x,y){ return x.year-y.year || x.month-y.month; }).forEach(function(e){
+      var a = acctMap[e.accountId]; if (!a) return;
+      var rate = a.currency === "GBP" ? 1 : state.rates[rateKey(e.year,e.month,a.currency)];
+      rows.push([e.year, e.month, a.bank, a.label||"", a.region==="uk"?"英國":"海外", a.currency,
+        e.gross, e.tax||0, rate||"", rate ? (e.gross/rate).toFixed(2) : "", rate ? ((e.tax||0)/rate).toFixed(2) : ""]);
+    });
+    var csv = "﻿" + rows.map(function(r){
+      return r.map(function(c){
+        c = String(c);
+        return /[",\n]/.test(c) ? '"' + c.replace(/"/g,'""') + '"' : c;
+      }).join(",");
+    }).join("\r\n");
+    download("英鎊利息對數-明細-"+new Date().toISOString().slice(0,10)+".csv", csv, "text/csv;charset=utf-8");
+    toast("明細 CSV 已匯出");
+  });
+  var ask = document.getElementById("clearAsk");
+  if (ask) ask.addEventListener("click", function(){ ui.confirmClear = true; render(); });
+  var conf = document.getElementById("clearConfirm");
+  if (conf) conf.addEventListener("click", function(){
+    state = blankState(); ui.confirmClear = false; ui.editingAccountId = null;
+    saveState(); toast("已清除，回復空白"); render();
+  });
+}
+document.getElementById("importFile").addEventListener("change", function(e){
+  var file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(reader.result);
+      var data = parsed && parsed.data ? parsed.data : parsed;
+      var clean = sanitizeState(data);
+      if (!clean){
+        toast("匯入失敗：唔係有效嘅備份檔"); return;
+      }
+      state = clean;
+      saveState();
+      toast("匯入完成："+state.accounts.length+" 個戶口、"+state.entries.length+" 筆記錄");
+      render();
+    }catch(err){ toast("匯入失敗：檔案格式唔啱"); }
+  };
+  reader.readAsText(file);
+});
+
+/* ---------- 渲染 ---------- */
+function render(){
+  renderTaxYearSel();
+  var view = document.getElementById("view");
+  if (ui.tab === "overview") view.innerHTML = viewOverview();
+  else if (ui.tab === "entry"){ view.innerHTML = viewEntry(); bindEntry(); }
+  else if (ui.tab === "accounts"){ view.innerHTML = viewAccounts(); bindAccounts(); }
+  else if (ui.tab === "rates"){ view.innerHTML = viewRates(); bindRates(); }
+  else if (ui.tab === "backup"){ view.innerHTML = viewBackup(); bindBackup(); }
+}
+render();
+</script>
+</body>
+</html>
